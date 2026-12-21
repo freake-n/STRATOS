@@ -1,0 +1,59 @@
+# STRATOS configuration. Anything you omit falls back to the built-in default.
+
+llm:
+  # Any OpenAI-compatible endpoint. Examples at the bottom of this file.
+  base_url: http://localhost:8081/v1     # your local Gemini Web2API
+  api_key: not-needed
+  model: gemini-3.7-flash                 # use whatever model id your endpoint exposes (run --check to list)
+  vision: false                           # false = text-only + UIA (required for anonymous gemini-web2api; true if using cookies/vision API)
+  stream: true                            # set false if your endpoint cannot stream
+  temperature: 0.1
+  max_tokens: 900
+  timeout: 60
+
+stt:                                      # speech-to-text, runs fully offline (faster-whisper)
+  model: base.en                          # tiny.en = fastest, small.en = more accurate
+  mode: push_to_talk                      # push_to_talk | always_on
+  ptt_key: f9                             # hold to talk
+  wake_word: ""                           # always_on only, e.g. "stratos"
+  silence_ms: 600                         # hangover silence to end always_on utterance
+  vad_margin_db: 12.0                     # adaptive noise-floor margin (dB)
+  noise_escape_ms: 750                    # prevents steady fan/hum from keeping mic open
+  beam_size: 2
+  energy_threshold: 0.012                 # minimum floor fallback
+
+tts:
+  enabled: true
+  ack: true                               # say "On it." when a command starts
+
+screen:
+  monitor: 1                              # 1 = primary
+  max_side: 1280                          # smaller = faster/cheaper, larger = better for tiny UI text
+  jpeg_quality: 70
+
+agent:
+  max_steps: 25
+  mode: drive                             # drive | guide | dry-run
+  mouse_speed: 0.12                       # seconds per cursor move; 0 = instant
+  use_uia: true                           # Windows UI Automation click targets
+  mouse_takeover: true                    # yield immediately if you physically move the mouse
+  visual_overlay: true                    # Skydive-style click reticles & screen annotations
+  instant_commands: true                  # ~1ms local commands (scroll, tabs, zoom, open, ...)
+  telemetry: true                         # record six-clock latency logs for --replay
+
+safety:
+  confirm_risky: true
+  confirm_timeout: 30                     # no answer = deny
+  allow_shell: false
+  kill_hotkey: "<ctrl>+<alt>+q"
+  summon_hotkey: "<ctrl>+<alt>+<space>"   # summon/focus the top pill from anywhere
+  double_esc_abort: true                  # press Esc twice quickly to abort mid-run
+  blocked_apps: []
+  # blocked_window_patterns / confirm_keywords: see stratos/config.py for the defaults
+
+# ---- other providers (copy into llm:) ---------------------------------------------------
+# Ollama (local):      base_url: http://127.0.0.1:11434/v1   model: qwen2.5vl:7b   (needs a vision model)
+# LM Studio (local):   base_url: http://127.0.0.1:1234/v1    model: <loaded model id>
+# Google Gemini API:   base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+#                      api_key: <your key>                    model: gemini-2.5-flash
+# OpenRouter:          base_url: https://openrouter.ai/api/v1  api_key: <key>  model: <vision model id>
