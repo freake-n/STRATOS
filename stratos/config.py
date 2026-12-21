@@ -31,6 +31,7 @@ def find_config_path(path: str | None = None) -> Path:
         Path("config.yaml"),
         app_dir() / "config.yaml",
         Path.home() / ".stratos" / "config.yaml",
+        resource_path("config.yaml"),
     ):
         if cand.exists():
             return cand
